@@ -295,6 +295,13 @@ func (r *APIKeyResource) Create(ctx context.Context, req resource.CreateRequest,
 	if resp.Diagnostics.HasError() {
 		return
 	}
+
+	// Preserve the created key if the follow-up update fails.
+	resp.Diagnostics.Append(resp.State.Set(ctx, &data)...)
+	if resp.Diagnostics.HasError() {
+		return
+	}
+
 	request1, request1Diags := data.ToOperationsUpdateKeysRequest(ctx)
 	resp.Diagnostics.Append(request1Diags...)
 
