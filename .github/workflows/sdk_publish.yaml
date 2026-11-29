@@ -1,0 +1,25 @@
+name: Publish
+on:
+  push:
+    branches: [main]
+    paths: [.speakeasy/gen.lock]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  version:
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+      - id: version
+        run: |
+          version=$(sed -n 's/^[[:space:]]*releaseVersion:[[:space:]]*//p' .speakeasy/gen.lock)
+          test -n "$version"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+  release:
+    needs: version
+    uses: ./.github/workflows/release.yml
+    with:
+      version: ${{ needs.version.outputs.version }}
