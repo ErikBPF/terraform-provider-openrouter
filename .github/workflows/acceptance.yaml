@@ -22,6 +22,7 @@ on:
   schedule:
     - cron: 30 1 * * * # nightly, after the 00:00 generation cron
   workflow_dispatch: {}
+  workflow_call:
 
 permissions:
   contents: read
